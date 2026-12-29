@@ -43,6 +43,13 @@ for p in ("block_purged_v2", "walk_forward_v2"):
 check = sanity["reality_check"]
 expected |= {"reality check": f"{check['n_variants']} distinct scores", "reality threshold": f"is {check['critical_t_95']:.1f}", "reality ensemble": f"reaches {check['final_ensemble']['t']:.1f}",
              "dates needed": f"about {round(stab['dates_needed']['n'], -1)} new dates", "decay": f"{abs(decay['trend_all']['points_per_year']):.1f} pt per year"}
+costs, checks = load("study_k__walk_forward_v2"), load("study_k_checks")
+for k in ("reference__delay_0", "k1_sign__delay_0", "k4_smooth_filtered__delay_0", "reference__delay_1", "k1_sign__delay_1", "k4_smooth_filtered__delay_1", "k5_drift_filtered__delay_1"):
+    r = costs[k]["2"]
+    b, sign = r["break_even"], "+" if r["net_bp"] > 0 else "−"
+    expected[f"cost {k}"] = f"{r['gross_bp']:.2f} | {r['units']:.2f} | {b['bp']:.1f} [{b['low']:.1f}, {b['high']:.1f}] | {sign}{abs(r['net_bp']):.2f} ± {r['se']:.2f}".replace("[-", "[−")
+expected |= {"cost alpha": f"alpha {checks['long_only']['alpha_bp']:.2f} bp, t {checks['long_only']['alpha_t']:.1f}",
+             "cost runs": f"falls to {checks['runs_of_20_days']['t']:.1f} when", "cost floors": f"falls to {checks['turnover_floor']['0.1']['net_bp']:.2f} and {checks['turnover_floor']['0.2']['net_bp']:.2f} bp"}
 flat = " ".join(report.split())
 missing = {k: v for k, v in expected.items() if v not in flat}
 missing |= {f"README {k}": expected[k] for k in ("g2", "block_purged_v2 benchmark") if expected[k] not in readme}

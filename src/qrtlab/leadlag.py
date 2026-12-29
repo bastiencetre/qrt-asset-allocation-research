@@ -41,6 +41,16 @@ def factor_leadlag(train: pd.DataFrame, rows: pd.DataFrame, n_factors: int = 10,
     return _lookup(pred, rows)
 
 
+def factor_leadlag_by_group(train: pd.DataFrame, rows: pd.DataFrame) -> np.ndarray:
+    """`factor_leadlag` fitted separately in each group."""
+    out = np.zeros(len(rows))
+    for g in train["GROUP"].unique():
+        j = (rows["GROUP"] == g).to_numpy()
+        if j.any():
+            out[j] = factor_leadlag(train[train["GROUP"] == g], rows[j])
+    return out
+
+
 def own_memory(train: pd.DataFrame, rows: pd.DataFrame, alpha: float = 500) -> np.ndarray:
     """One ridge per allocation on its five last scaled returns."""
     vol_tr, vol, score = trailing_vol(train), trailing_vol(rows), np.zeros(len(rows))

@@ -178,3 +178,65 @@ confirm the walk-forward gain over the benchmark, two-sided 5% test, 80% power.
 4. Decay: half-years no longer straddle the gaps between segments, and the last incomplete quarter is dropped from the trend.
 5. Calibration: 20 days are purged between the blocks used for scaling and the block scored.
 6. I3 kept the prediction from the own last return inside the member. It is a two-stage forecast, not a pure residual factor.
+
+## Addition, 2026-12-29, before studies K and L
+
+Two questions stay open after the report: can the signal pay for its trading, and is there any accuracy left?
+
+### Study K: trading costs (walk-forward)
+
+**Accounting.** A position p in [-1, 1] on an allocation of gross exposure 1 and daily turnover T trades at most
+|p_t| T + |p_t - p_(t-1)| units a day. This upper bound is charged at c bp per unit, without netting between allocations,
+which the data do not allow to measure. The position of the day before is recomputed from the older lags of the *same row*:
+the inferred order of dates is not used. Return = daily mean over allocations, errors clustered by date.
+
+**Forecast.** Linear regression of the scaled target on the five inputs (long window shortened to days 6 to 15, so that
+the inputs exist for the five previous days), multiplied by trailing volatility. Settings are fixed in advance:
+
+- K1: sign of the forecast. K2: forecast averaged over the last five days, sign. K3: drift only, sign.
+- K4: K2, traded only when the forecast exceeds c T, the daily cost of holding the allocation.
+- K5: K3 with the same filter.
+- Reference: sign of yesterday's return.
+
+Each one is run without delay and with a one-day delay (model refitted without the last day). Reported: gross return,
+units traded, break-even cost, net return at 0.5, 1, 2 and 5 bp.
+
+**Primary test, only one:** K4 with a one-day delay has a positive net return at c = 2 bp. Everything else is
+descriptive. Expected result: failure, since the delayed signal earns 0.4 bp gross and lives in fast allocations.
+
+### Study L: accuracy (purged blocks)
+
+Parent: ensemble. One Holm family of four, fixed settings, no search.
+
+- **L1. Volume-conditioned momentum.** A move made on high volume may persist differently (Campbell, Grossman and Wang, 1993).
+  Adds scaled last return x signed volume of day 1, x its absolute value, and the 2-to-5-day equivalent.
+- **L2. Own move or peers' move.** Last return and 2-to-5-day return split into the group mean, the mean of the other groups and the rest.
+- **L3. Shallow trees on few inputs.** Fourth member: log-loss trees of depth 3 on the five inputs, turnover and the split of L2.
+- **L4. All together.** L1 and L2 inputs, the member of L3 and the lead-lag member I1.
+
+A significant variant is scored once in walk-forward, as a repeated look. About 55 variants have been tried on these dates, so a
+gain under 0.2 pt will not be claimed. If nothing passes, the search for accuracy stops here.
+
+**Two corrections to study K, written before its first run (2026-12-29).** (1) The forecast is averaged over four days, not five:
+the smoothed forecast of the day before must also fit in the 20-day window. (2) T is a *median* over 20 days. An allocation that
+rebalances once a week shows a median close to 0, so the units traded are an upper bound given T, not given the true trades.
+
+## Addition, 2026-12-29, after studies K and L, before the drift checks (descriptive)
+
+The primary test of K failed and nothing passed in L: the search for accuracy stops. One descriptive strategy of K stands out, the
+drift with a cost filter (+0.21 bp a day net at 2 bp, about two standard errors, the best of ten). Before giving it any credit:
+
+1. Net return in each walk-forward fold and in each group.
+2. Null distribution: drifts permuted between allocations of the same group, 1,000 times. The strategy must beat the 95th percentile.
+3. Comparison with holding every allocation long, and part of the return explained by that book.
+4. Sensitivity to turnover understated by the median: T floored at 0.05, 0.1 and 0.2.
+
+The strategy was chosen after seeing its result: even if it passes, it is a candidate for new data, not a finding.
+
+## Corrections to study K after a code review, 2026-12-29 (written before the rerun)
+
+1. The drift strategies took the same volatility for today's position and yesterday's: entering or leaving the cost filter was free. The
+   volatility is now the one known on each day (15-day window, as for the other inputs).
+2. Yesterday's median turnover is not in the row, today's is used. The checks measure the error on consecutive training dates.
+3. Standard errors also grouped by runs of 20 consecutive days, since positions persist.
+4. Known and kept: the date mean of a past day uses today's universe.

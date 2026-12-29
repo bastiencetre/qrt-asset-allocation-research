@@ -17,7 +17,8 @@ LABELS = {"h1_vol_scaled_target": "volatility-scaled target", "h2_log_loss": "lo
           "f1_logistic_by_group": "logistic per group", "f2_group_momentum": "group x momentum",
           "h1_empirical_bayes": "empirical Bayes shrinkage", "h2_turnover_neighbours": "neighbours in turnover",
           "i1_factors_by_group": "lead-lag by group", "i2_two_lags": "lead-lag, two days", "i3_residual_target": "lead-lag on residual",
-          "j1_own": "recent persistence", "j2_group": "recent group persistence", "j3_both": "both persistences"}
+          "j1_own": "recent persistence", "j2_group": "recent group persistence", "j3_both": "both persistences",
+          "l1_volume": "volume x momentum", "l2_peers": "own and peers' moves", "l3_shallow_trees": "shallow trees member", "l4_all": "all of the above, lead-lag"}
 
 
 def load(name):
@@ -33,9 +34,10 @@ blocks = [("A: change to the benchmark", "study_a__block_purged_v2.json"), ("B: 
           ("E: change to the ensemble", "study_e__block_purged_v2.json"), ("F: change to the ensemble", "study_f__block_purged_v2.json"),
           ("H: change to the ensemble", "study_h__block_purged_v2.json"),
           ("I: change to the ensemble", "study_i__block_purged_v2.json"),
-          ("J: change to the ensemble", "study_j__block_purged_v2.json")]
+          ("J: change to the ensemble", "study_j__block_purged_v2.json"),
+          ("L: change to the ensemble", "study_l__block_purged_v2.json")]
 P.use_style()
-fig, ax = plt.subplots(figsize=(7.4, 11))
+fig, ax = plt.subplots(figsize=(7.4, 12))
 y, ticks, names = 0, [], []
 for title, file in blocks:
     ax.text(-0.5, y, title, fontsize=9, fontweight="bold", va="center")

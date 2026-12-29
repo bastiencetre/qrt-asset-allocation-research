@@ -13,7 +13,8 @@ three models with smoothed per-allocation history reaches 52.50% on purged folds
 seen before this final run, so these intervals are optimistic. Block folds also train on later dates, so only the walk-forward
 figure is a prospective estimate. Five inputs in a logistic regression already
 reach 52.39% on purged folds. With a one-day execution delay, momentum vanishes and this small model loses two
-thirds of its gross return in walk-forward.
+thirds of its gross return in walk-forward. Charged 2 bp per unit traded, a slower version of it loses money. Only the stable
+drift of slow allocations might pay for its trading, and the evidence is weak.
 
 ## 1. Problem
 
@@ -163,6 +164,38 @@ from the drift, which sits in the allocations that trade the most. One-day persi
 closing prices would produce, although slow execution of large orders would look the same. None of this is evidence of
 a tradable strategy.
 
+### Can it pay for its trading?
+
+Study K charges every position with the units it trades: the daily turnover of the allocation, plus the change of the position. The
+position of the day before is recomputed from the older lags of the same row, so the inferred order of dates is not used. Walk-forward,
+mean over allocations, one unit of gross exposure per allocation.
+
+| Strategy | Gross, bp a day | Units traded | Break-even cost, bp per unit | Net at 2 bp |
+|---|---|---|---|---|
+| Repeat the last sign | 1.34 | 1.07 | 1.3 [0.9, 1.6] | −0.80 ± 0.17 |
+| Five-input forecast | 1.48 | 0.94 | 1.6 [1.2, 1.9] | −0.40 ± 0.17 |
+| Smoothed forecast, cost filter | 0.94 | 0.44 | 2.1 [1.5, 2.7] | +0.05 ± 0.14 |
+| Repeat the last sign, one day late | 0.09 | 1.07 | 0.1 [−0.2, 0.4] | −2.05 ± 0.16 |
+| Five-input forecast, one day late | 0.53 | 0.44 | 1.2 [0.6, 1.8] | −0.34 ± 0.13 |
+| **Smoothed, cost filter, one day late** (primary test) | 0.32 | 0.23 | 1.4 [0.4, 2.4] | −0.14 ± 0.12 |
+| Drift, cost filter (same with a delay) | 0.34 | 0.07 | 4.7 [1.9, 7.4] | +0.20 ± 0.10 |
+
+![Break-even costs](figures/15_break_even.png)
+
+The primary test, set in advance, fails: with a one-day delay and 2 bp per unit, the smoothed forecast loses 0.14 bp a day (one-sided p 0.88).
+Momentum flips too often, and its gross return is gone after a day.
+
+The drift behaves differently. It needs no speed, and 60% of the allocations have a median turnover below 2% a day. Its net return is
++0.20 ± 0.10 bp a day (Sharpe ratio 0.8). It is positive in the five folds and the four groups, beats all 1,000 permutations of the drifts within groups, and
+is not explained by holding every allocation long (alpha 0.19 bp, t 2.0). Four reasons not to call it profitable:
+
+- it was the best of ten strategies seen, so a t-statistic of 2 is not significant;
+- it falls to 1.6 when errors are grouped by runs of 20 days, since positions persist;
+- more than half of the gain comes from one fold;
+- the data give a *median* turnover, which hides occasional rebalancing. With turnover floored at 0.1 or 0.2, the net return falls to 0.09 and 0.01 bp.
+
+Netting trades between allocations would help. Financing and borrowing costs would hurt. Neither can be measured here.
+
 ### What can the leaderboard show?
 
 Resampling walk-forward dates gives the score of the ensemble a standard deviation of 0.66 pt on 120 dates and 0.93 pt on 60.
@@ -179,6 +212,8 @@ interval about 5,100. The observed gain was selected, so the larger figures are 
 - Refined lead-lag members (factors by group, two lags, residual target): +0.04 to +0.12 pt in the ensemble, best Holm p
   0.08. Lead-lag is positive in all five versions added to an ensemble, never significant. These versions share the same dates and the same ensemble, so they are
   not five confirmations: a lead for new data, not a result.
+- Last ideas (study L): momentum conditioned on volume, moves split between the allocation and its peers, a member of shallow trees, and all of
+  them with the lead-lag: between −0.05 and +0.08 pt, Holm p of 0.90 or more. The search for accuracy stopped there, as decided in advance.
 - Persistence measured inside the 20-day window, per allocation or per group, to adapt to the decay: −0.01 pt. Twenty days are
   too few to see a change of regime.
 - One regression per allocation on its own last five returns: worse than pooling.
@@ -205,7 +240,7 @@ interval about 5,100. The observed gain was selected, so the larger figures are 
 ## 9. Conclusion
 
 Two ingredients carry most of the signal: yesterday's move, which has weakened and does not survive a one-day delay, and the
-stable drift of fast allocations, where costs would be highest. Pooling three models adds about 0.1 pt to the best of them. The largest lesson is about measurement: independent rows, a
+stable drift of the allocations. The drift is largest in fast allocations, where costs are highest, but only slow ones could pay for their trading. Pooling three models adds about 0.1 pt to the best of them. The largest lesson is about measurement: independent rows, a
 lucky leaderboard, an incomplete purge or an uncorrected test would each have suggested a stronger result. Two of these happened to us.
 
 ## References

@@ -14,18 +14,9 @@ from qrtlab.chronology import infer_segments, overlap_matrix
 from qrtlab.config import RESULTS, RET, SEED
 from qrtlab.data import load_train
 from qrtlab.evaluation import cluster_accuracy, holm, paired_comparison
-from qrtlab.leadlag import _lookup, _ridge_by_allocation, _wide, factor_leadlag
+from qrtlab.leadlag import _lookup, _ridge_by_allocation, _wide, factor_leadlag_by_group
 from qrtlab.tracking import log_experiment, write_table
 from qrtlab.validation import block_kfold
-
-
-def by_group(train, rows):
-    out = np.zeros(len(rows))
-    for g in train["GROUP"].unique():
-        j = (rows["GROUP"] == g).to_numpy()
-        if j.any():
-            out[j] = factor_leadlag(train[train["GROUP"] == g], rows[j])
-    return out
 
 
 def general(train, rows, lags=("RET_1",), residual=False, n_factors=10, alpha=500):
@@ -55,7 +46,7 @@ ts, up = d["TS"], (d["target"] > 0).to_numpy()
 seg = infer_segments(d)
 splits = list(block_kfold(ts, seg, overlap=overlap_matrix(d)))
 old = pd.read_parquet(RESULTS / "oof" / "study_d__block_purged_v2.parquet")
-makers = {"i1_factors_by_group": by_group, "i2_two_lags": lambda a, b: general(a, b, ("RET_1", "RET_2")),
+makers = {"i1_factors_by_group": factor_leadlag_by_group, "i2_two_lags": lambda a, b: general(a, b, ("RET_1", "RET_2")),
           "i3_residual_target": lambda a, b: general(a, b, residual=True)}
 s = {"ensemble": old["ensemble"].to_numpy()}
 alone = {}

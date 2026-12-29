@@ -22,6 +22,7 @@ claimed, with what uncertainty, when the signal is worth one or two points of ac
 | Could this gain be a bug or luck? | A placebo target brings the pipeline back to 50.0%. The gain survives a reality check over 50 scores, and a second implementation written from the specification gives +0.38 pt on purged folds and +0.34 pt in walk-forward. |
 | How small can the model be? | Five inputs in a logistic regression: 52.39% on purged folds, better than the 53-feature benchmark (52.09%). In walk-forward, 51.68% against 51.47%. |
 | Would it survive a one-day delay? | Mostly not. In walk-forward, momentum falls to 49.8% and the small model loses two thirds of its gross return. |
+| Would it pay for its trading? | The forecast does not: one day late and at 2 bp per unit traded, it loses 0.14 bp a day. The slow drift earns 0.20 ± 0.10 bp, but it was picked among ten strategies and vanishes if turnover is understated. |
 | How noisy is the leaderboard? | The test set has 120 dates. The standard deviation of a score is about 0.65 pt. Confirming our gain would take about 980 new dates. |
 
 ![Accuracy of the momentum rule through time](reports/figures/04_regimes.png)
@@ -41,7 +42,7 @@ root with their original names, then:
 .venv/bin/python scripts/run_eda.py                   # figures and reports/eda_summary.json
 .venv/bin/python scripts/run_baselines.py             # 9 models x 3 protocols, about 1 minute
 .venv/bin/python scripts/run_validation_study.py      # about 4 minutes
-.venv/bin/python scripts/run_study_a.py               # pre-registered studies A to J
+.venv/bin/python scripts/run_study_a.py               # pre-registered studies A to L
 .venv/bin/python scripts/run_study_b.py
 .venv/bin/python scripts/run_study_a.py --corrected   # A and B again, after the code review
 .venv/bin/python scripts/run_study_b.py --corrected
@@ -55,6 +56,9 @@ root with their original names, then:
 .venv/bin/python scripts/run_study_h.py
 .venv/bin/python scripts/run_study_i.py               # needs the scores of study D
 .venv/bin/python scripts/run_study_j.py
+.venv/bin/python scripts/run_study_k.py               # trading costs, then its checks
+.venv/bin/python scripts/run_study_k_checks.py
+.venv/bin/python scripts/run_study_l.py               # last accuracy ideas, about 4 minutes
 .venv/bin/python scripts/run_robustness.py            # then diagnostics, which reads its scores
 .venv/bin/python scripts/run_diagnostics.py
 .venv/bin/python scripts/run_drift.py
@@ -64,6 +68,7 @@ root with their original names, then:
 .venv/bin/python scripts/independent_check.py --help  # second implementation, no shared code
 .venv/bin/python scripts/run_sanity.py                # placebo and reality check, about 10 minutes
 .venv/bin/python scripts/plot_studies.py
+.venv/bin/python scripts/plot_costs.py
 .venv/bin/python scripts/make_benchmark_submission.py # validated CSV, never uploaded automatically
 .venv/bin/python scripts/make_candidate_submissions.py
 .venv/bin/python scripts/check_report.py              # report numbers against results/
