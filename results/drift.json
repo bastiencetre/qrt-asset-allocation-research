@@ -1,0 +1,68 @@
+{
+ "block_agreement_z": {
+  "mean_correlation": 0.3962463152400013,
+  "null_mean": -0.0003791143641809115,
+  "null_95": 0.027312921034793977,
+  "p": 0.001996007984031936
+ },
+ "block_agreement_zr": {
+  "mean_correlation": 0.397552305854453,
+  "null_mean": 0.0008216967854536585,
+  "null_95": 0.031687588477566545,
+  "p": 0.001996007984031936
+ },
+ "empirical_bayes_z": {
+  "sd_observed": 0.07088307106579154,
+  "sd_noise": 0.025438523264836584,
+  "sd_true": 0.06616110109288102,
+  "constant": 272.63336599888754,
+  "n_allocations": 276
+ },
+ "empirical_bayes_zr": {
+  "sd_observed": 0.07069074270485827,
+  "sd_noise": 0.024783681742789238,
+  "sd_true": 0.06620385353917556,
+  "constant": 259.2554914592271,
+  "n_allocations": 276
+ },
+ "turnover_vs_drift_spearman": 0.25617271443044476,
+ "share_of_up_days_turnover_above_1": {
+  "n": 8,
+  "min": 0.3851533082302313,
+  "max": 0.6589975349219392
+ },
+ "drift_by_turnover_quintile": {
+  "0": {
+   "drift": -0.008,
+   "up": 0.4981,
+   "turnover": 0.0005
+  },
+  "1": {
+   "drift": 0.0011,
+   "up": 0.5035,
+   "turnover": 0.0038
+  },
+  "2": {
+   "drift": 0.0042,
+   "up": 0.5019,
+   "turnover": 0.0148
+  },
+  "3": {
+   "drift": 0.0035,
+   "up": 0.5056,
+   "turnover": 0.0328
+  },
+  "4": {
+   "drift": 0.052,
+   "up": 0.5232,
+   "turnover": 0.3935
+  }
+ },
+ "annualised_sharpe_of_median_allocation_by_quintile": {
+  "0": -0.05,
+  "1": 0.07,
+  "2": 0.17,
+  "3": 0.04,
+  "4": 0.7
+ }
+}

@@ -1,0 +1,19 @@
+# Challenge files: never versioned nor published
+*.csv
+*.parquet
+/benchmark_submission.ipynb
+data/
+submissions/*
+!submissions/README.md
+# Artefacts
+results/oof/
+results/cache/
+# Environment
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.env*
+.worktrees/
